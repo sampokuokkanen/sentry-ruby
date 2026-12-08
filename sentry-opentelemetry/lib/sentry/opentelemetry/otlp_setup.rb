@@ -22,11 +22,11 @@ module Sentry
         private
 
         def log_debug(message)
-          LoggingHelper.log(:debug, message, logger: @sdk_logger)
+          SDK::Diagnostics.log(:debug, message, logger: @sdk_logger)
         end
 
         def log_warn(message)
-          LoggingHelper.log(:warn, message, logger: @sdk_logger)
+          SDK::Diagnostics.log(:warn, message, logger: @sdk_logger)
         end
 
         def setup_external_propagation_context

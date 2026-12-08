@@ -15,8 +15,8 @@ module Sentry
             subscriber_class.attach_to component
           end
         rescue => e
-          Sentry::LoggingHelper.log(:error) { "Failed to attach structured loggers: #{e.message}" }
-          Sentry::LoggingHelper.log(:error) { e.backtrace.join("\n") }
+          Sentry::SDK::Diagnostics.log(:error) { "Failed to attach structured loggers: #{e.message}" }
+          Sentry::SDK::Diagnostics.log(:error) { e.backtrace.join("\n") }
         end
 
         def detach(config)
@@ -24,7 +24,7 @@ module Sentry
             subscriber_class.detach_from component
           end
         rescue => e
-          Sentry::LoggingHelper.log(:debug) { "Error during detaching loggers: #{e.message}" }
+          Sentry::SDK::Diagnostics.log(:debug) { "Error during detaching loggers: #{e.message}" }
         end
       end
     end

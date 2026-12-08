@@ -24,7 +24,7 @@ module Sentry
       :send_error
     ]
 
-    include LoggingHelper
+    include SDK::Diagnostics
 
     attr_reader :rate_limits, :discarded_events, :last_client_report_sent
 

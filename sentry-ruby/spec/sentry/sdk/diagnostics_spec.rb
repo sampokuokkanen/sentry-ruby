@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-RSpec.describe Sentry::LoggingHelper do
+RSpec.describe Sentry::SDK::Diagnostics do
   let(:string_io) { StringIO.new }
   let(:logger) { Logger.new(string_io) }
 
   let(:helper_class) do
     Class.new do
-      include Sentry::LoggingHelper
+      include Sentry::SDK::Diagnostics
       attr_accessor :sdk_logger
 
       def initialize(sdk_logger)

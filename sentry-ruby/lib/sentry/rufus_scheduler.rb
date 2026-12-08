@@ -40,7 +40,7 @@ module Sentry
 
         @sentry_monitor = Sentry::RufusScheduler.monitor_for(self)
       rescue StandardError => e
-        LoggingHelper.log(:error) { "Not monitoring rufus-scheduler job #{id}: #{e.class}: #{e.message}" }
+        SDK::Diagnostics.log(:error) { "Not monitoring rufus-scheduler job #{id}: #{e.class}: #{e.message}" }
         @sentry_monitor = nil
       end
     end
@@ -54,7 +54,7 @@ module Sentry
 
         slug = slug_for(job)
         unless slug
-          LoggingHelper.log(:warn) do
+          SDK::Diagnostics.log(:warn) do
             "Not monitoring rufus-scheduler job #{job.id} at #{job.source_location&.join(":")}: " \
               "pass `name:` to give it a stable monitor slug."
           end
@@ -63,7 +63,7 @@ module Sentry
 
         monitor_config = monitor_config_for(job)
         unless monitor_config
-          LoggingHelper.log(:debug) { "Not monitoring rufus-scheduler job #{slug}: its schedule can't be expressed as a Crons schedule." }
+          SDK::Diagnostics.log(:debug) { "Not monitoring rufus-scheduler job #{slug}: its schedule can't be expressed as a Crons schedule." }
           return
         end
 
@@ -120,6 +120,6 @@ Sentry.register_patch(:rufus_scheduler) do |config|
   if defined?(::Rufus::Scheduler::RepeatJob)
     ::Rufus::Scheduler::Job.prepend(Sentry::RufusScheduler::Job) unless ::Rufus::Scheduler::Job.ancestors.include?(Sentry::RufusScheduler::Job)
   else
-    Sentry::LoggingHelper.log(:warn, logger: config.sdk_logger) { "You tried to enable the rufus-scheduler integration but the `rufus-scheduler` gem was not detected." }
+    Sentry::SDK::Diagnostics.log(:warn, logger: config.sdk_logger) { "You tried to enable the rufus-scheduler integration but the `rufus-scheduler` gem was not detected." }
   end
 end

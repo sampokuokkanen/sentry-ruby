@@ -193,7 +193,7 @@ module Sentry
     private
 
     def log(message)
-      LoggingHelper.log(:debug) { "[Profiler] #{message}" }
+      SDK::Diagnostics.log(:debug) { "[Profiler] #{message}" }
     end
 
     def record_lost_event(reason)

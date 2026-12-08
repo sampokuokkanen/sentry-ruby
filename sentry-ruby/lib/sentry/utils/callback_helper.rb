@@ -16,7 +16,7 @@ module Sentry
     def log_callback_error(callback_name, exception)
       return unless Sentry.initialized?
 
-      LoggingHelper.log(:error) do
+      SDK::Diagnostics.log(:error) do
         message = "Error in #{callback_name} callback: #{exception.message}"
         message += "\n#{exception.backtrace.join("\n")}" if Sentry.configuration.debug && exception.backtrace
         message

@@ -63,7 +63,7 @@ module Sentry
       begin
         ::JSON.parse(::JSON.generate(@data, max_nesting: MAX_NESTING))
       rescue Exception => e
-        LoggingHelper.log(:debug, fallback_message: "Sentry SDK logging failed: can't serialize breadcrumb data") do
+        SDK::Diagnostics.log(:debug, fallback_message: "Sentry SDK logging failed: can't serialize breadcrumb data") do
           <<~MSG
 can't serialize breadcrumb data because of error: #{e}
 data: #{@data}
