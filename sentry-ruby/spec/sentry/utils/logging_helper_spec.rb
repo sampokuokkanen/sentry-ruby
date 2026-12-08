@@ -17,6 +17,25 @@ RSpec.describe Sentry::LoggingHelper do
 
   let(:logger_helper) { helper_class.new(logger) }
 
+  describe ".log" do
+    it "does not evaluate the message when the logger is missing or filters the level" do
+      logger.level = Logger::INFO
+
+      expect {
+        described_class.log(:debug, logger: nil) { raise "message evaluated" }
+        described_class.log(:debug, logger: logger) { raise "message evaluated" }
+      }.not_to output.to_stderr
+    end
+
+    it "reports formatter failures to stderr with the original diagnostic" do
+      logger.formatter = ->(*) { raise IOError, "formatter failed" }
+
+      expect {
+        described_class.log(:warn, logger: logger) { "Diagnostic message" }
+      }.to output(/Sentry SDK logging failed \(IOError: formatter failed\): Diagnostic message/).to_stderr
+    end
+  end
+
   describe "#log_error" do
     it "logs exception message with description" do
       exception = StandardError.new("Something went wrong")

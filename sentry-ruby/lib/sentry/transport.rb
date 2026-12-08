@@ -13,6 +13,7 @@ module Sentry
     CLIENT_REPORT_REASONS = [
       :ratelimit_backoff,
       :queue_overflow,
+      :buffer_overflow,
       :cache_overflow, # NA
       :network_error,
       :sample_rate,

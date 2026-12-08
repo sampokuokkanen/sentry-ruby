@@ -50,7 +50,7 @@ module Sentry
 
   CAPTURED_SIGNATURE = :@__sentry_captured
 
-  LOGGER_PROGNAME = "sentry"
+  LOGGER_PROGNAME = Logger::PROGNAME
 
   SENTRY_TRACE_HEADER_NAME = "sentry-trace"
 
@@ -142,7 +142,7 @@ module Sentry
     # @param version [String] version of the integration
     def register_integration(name, version)
       if initialized?
-        sdk_logger.warn(LOGGER_PROGNAME) do
+        LoggingHelper.log(:warn) do
           <<~MSG
             Integration '#{name}' is loaded after the SDK is initialized, which can cause unexpected behavior.  Please make sure all integrations are loaded before SDK initialization.
           MSG
@@ -727,7 +727,7 @@ module Sentry
 
       @external_propagation_context_callback.call
     rescue => e
-      sdk_logger&.debug(LOGGER_PROGNAME) { "Error getting external propagation context: #{e.message}" } if initialized?
+      LoggingHelper.log(:debug) { "Error getting external propagation context: #{e.message}" } if initialized?
       nil
     end
 

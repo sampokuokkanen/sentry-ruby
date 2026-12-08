@@ -3,26 +3,35 @@
 module Sentry
   # @private
   module LoggingHelper
+    def self.log(level, message = nil, logger: Sentry.configuration&.sdk_logger, fallback_message: nil)
+      logger&.public_send(level, LOGGER_PROGNAME) do
+        message = yield if block_given?
+        message
+      end
+    rescue StandardError => e
+      log_to_stderr(e, message, fallback_message: fallback_message)
+    end
+
     # @!visibility private
     def log_error(message, exception, debug: false)
       message = "#{message}: #{exception.message}"
       message += "\n#{exception.backtrace.join("\n")}" if debug && exception.backtrace
 
-      sdk_logger&.error(LOGGER_PROGNAME) { message }
+      LoggingHelper.log(:error, message, logger: sdk_logger)
     rescue StandardError => e
       log_to_stderr(e, message)
     end
 
     # @!visibility private
     def log_debug(message)
-      sdk_logger&.debug(LOGGER_PROGNAME) { message }
+      LoggingHelper.log(:debug, message, logger: sdk_logger)
     rescue StandardError => e
       log_to_stderr(e, message)
     end
 
     # @!visibility private
     def log_warn(message)
-      sdk_logger&.warn(LOGGER_PROGNAME) { message }
+      LoggingHelper.log(:warn, message, logger: sdk_logger)
     rescue StandardError => e
       log_to_stderr(e, message)
     end
@@ -33,7 +42,9 @@ module Sentry
     end
 
     # @!visibility private
-    def log_to_stderr(error, message)
+    def log_to_stderr(error, message, fallback_message: nil)
+      return $stderr.puts(fallback_message) if fallback_message
+
       error_msg = "Sentry SDK logging failed (#{error.class}: #{error.message}): #{message}".scrub(%q(<?>))
       error_msg += "\n#{error.backtrace.map { |line| line.scrub(%q(<?>)) }.join("\n")}" if error.backtrace
 
@@ -41,5 +52,8 @@ module Sentry
     rescue StandardError
       # swallow everything – logging must never crash the app
     end
+
+    module_function :log_to_stderr
+    private_class_method :log_to_stderr
   end
 end
