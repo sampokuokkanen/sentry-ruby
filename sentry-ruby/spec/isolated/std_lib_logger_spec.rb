@@ -45,6 +45,24 @@ RSpec.describe Sentry::StdLibLogger, order: :defined do
       end
     end
 
+    it "marks direct public SDK logger calls without capturing them" do
+      output = StringIO.new
+      application_logger = ::Logger.new(output)
+      application_logger.formatter = ->(severity, _time, progname, message) { "#{severity} #{progname}: #{message}\n" }
+      Sentry.configuration.sdk_logger = application_logger
+
+      Sentry.sdk_logger.info("direct diagnostic")
+      Sentry.sdk_logger.warn { "lazy diagnostic" }
+      Sentry.sdk_logger.add(::Logger::ERROR, "added diagnostic", "custom")
+      Sentry.sdk_logger.debug("custom") { "block diagnostic" }
+
+      expect(output.string).to eq("INFO sentry: direct diagnostic\nWARN sentry: lazy diagnostic\nERROR sentry: added diagnostic\nDEBUG sentry: block diagnostic\n")
+      expect(sentry_logs).to be_empty
+
+      application_logger.info("application message")
+      expect(sentry_logs.last[:body]).to eq("application message")
+    end
+
     context "when logger level is set to warn" do
       before do
         logger.level = ::Logger::WARN

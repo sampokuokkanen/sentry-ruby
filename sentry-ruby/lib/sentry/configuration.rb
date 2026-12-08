@@ -200,7 +200,11 @@ module Sentry
     # Logger used by Sentry. In Rails, this is the Rails logger, otherwise
     # Sentry provides its own Sentry::Logger.
     # @return [Logger]
-    attr_accessor :sdk_logger
+    attr_reader :sdk_logger
+
+    def sdk_logger=(logger)
+      @sdk_logger = logger.nil? || logger.is_a?(SDKLogger) ? logger : SDKLogger.new(logger)
+    end
 
     # File path for DebugTransport to log events to. If not set, defaults to a temporary file.
     # This is useful for debugging and testing purposes.
