@@ -202,8 +202,11 @@ module Sentry
     # @return [Logger]
     attr_reader :sdk_logger
 
+    attr_reader :sdk_diagnostic_logger
+
     def sdk_logger=(logger)
-      @sdk_logger = logger.nil? || logger.is_a?(SDK::Logger) ? logger : SDK::Logger.new(logger)
+      @sdk_logger = logger
+      @sdk_diagnostic_logger = logger.nil? || logger.is_a?(SDK::Logger) ? logger : SDK::Logger.new(logger)
     end
 
     # File path for DebugTransport to log events to. If not set, defaults to a temporary file.

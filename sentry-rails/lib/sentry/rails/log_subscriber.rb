@@ -61,7 +61,7 @@ module Sentry
         Sentry.logger.public_send(level, message, **attributes, origin: origin)
       rescue => e
         # Silently handle any errors in logging to avoid breaking the application
-        Sentry.configuration.sdk_logger.debug("Failed to log structured event: #{e.message}")
+        Sentry.sdk_logger.debug("Failed to log structured event: #{e.message}")
       end
 
       # Calculate duration in milliseconds from an event

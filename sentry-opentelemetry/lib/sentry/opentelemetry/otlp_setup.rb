@@ -11,7 +11,7 @@ module Sentry
         def setup(config)
           @dsn = config.dsn
           @collector_url = config.otlp.collector_url
-          @sdk_logger = config.sdk_logger
+          @sdk_logger = config.sdk_diagnostic_logger
           log_debug("[OTLP] Setting up OTLP integration")
 
           setup_external_propagation_context

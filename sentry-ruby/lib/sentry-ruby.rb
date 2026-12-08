@@ -695,7 +695,7 @@ module Sentry
 
     # @!visibility private
     def sdk_logger
-      configuration.sdk_logger
+      configuration.sdk_diagnostic_logger
     end
 
     # @!visibility private

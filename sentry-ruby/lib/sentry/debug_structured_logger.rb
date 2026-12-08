@@ -65,7 +65,7 @@ module Sentry
     def clear
       @log.clear
       if backend.respond_to?(:config)
-        backend.config.sdk_logger.debug("DebugStructuredLogger: Cleared events from #{log_file}")
+        backend.config.sdk_diagnostic_logger.debug("DebugStructuredLogger: Cleared events from #{log_file}")
       end
     end
 

@@ -91,15 +91,25 @@ RSpec.describe Sentry::OpenTelemetry::OTLPSetup do
       end
 
       it 'logs a warning when opentelemetry-exporter-otlp is not installed' do
+        output = StringIO.new
+        logger = Logger.new(output)
+        logger.formatter = proc { |severity, _time, progname, message| "#{severity} [#{progname}] #{message}\n" }
         perform_basic_setup do |config|
-          config.otlp.enabled = true
+          config.sdk_logger = logger
           config.otlp.setup_otlp_traces_exporter = true
         end
 
-        allow_any_instance_of(Object).to receive(:require).with("opentelemetry/exporter/otlp").and_raise(LoadError)
+        allow(described_class).to receive(:require).with("opentelemetry/exporter/otlp").and_raise(LoadError)
 
-        expect(Sentry.configuration.sdk_logger).to receive(:warn).with(/opentelemetry-exporter-otlp gem is not installed/)
+        processors_before = span_processors.length
         described_class.setup(Sentry.configuration)
+
+        expect(output.string).to include(
+          "DEBUG [sentry] [OTLP] Setting up OTLP exporter\n",
+          "WARN [sentry] [OTLP] opentelemetry-exporter-otlp gem is not installed. " \
+            "Please add it to your Gemfile to use the OTLP exporter.\n"
+        )
+        expect(span_processors.length).to eq(processors_before)
       end
     end
 
